@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Corporate Reception Sorter | Lucy's 2-Day Visit</title>
+    <!-- SortableJS -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #eef2f9 0%, #e0e8f2 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .game-container {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(2px);
+            border-radius: 2.5rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+            padding: 1.8rem;
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e3c72, #0f2b4f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin: 0 0 0.25rem 0;
+        }
+        .subhead {
+            color: #2c3e66;
+            border-left: 4px solid #2c7da0;
+            padding-left: 1rem;
+            margin: 0.5rem 0 1.5rem 0;
+            font-weight: 500;
+        }
+        .client-badge {
+            background: #1f3a4b;
+            color: white;
+            display: inline-block;
+            border-radius: 60px;
+            padding: 0.3rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+        .split-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+        .flashcard-area {
+            flex: 2;
+            min-width: 280px;
+            background: #ffffffcc;
+            border-radius: 1.8rem;
+            padding: 1.2rem;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+        .feedback-area {
+            flex: 1.2;
+            min-width: 280px;
+            background: #ffffffd9;
+            border-radius: 1.8rem;
+            padding: 1.2rem 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+        .flashcard-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .flashcard {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 0.9rem 1.2rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1f2f4e;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border-left: 8px solid #2c7da0;
+            transition: all 0.2s ease;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .flashcard:active { cursor: grabbing; }
+        .flashcard:hover { transform: translateX(5px); background: #f4f9ff; }
+        .card-index {
+            background: #e2eafc;
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 60px;
+            font-weight: bold;
+            color: #1f4a6e;
+            font-size: 0.9rem;
+        }
+        .card-text { flex: 1; }
+        .drag-icon { font-size: 1.2rem; color: #9aaec0; }
+        button {
+            background: #2c7da0;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            margin: 0.3rem 0.3rem 0 0;
+        }
+        button:hover { background: #1f5e7a; transform: scale(0.97); }
+        .btn-outline {
+            background: #f0f2f8;
+            color: #2c7da0;
+            border: 1px solid #cbd5e1;
+        }
+        .feedback-box {
+            background: #f8fafc;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-left: 6px solid #2c7da0;
+            font-size: 0.9rem;
+        }
+        .success-message {
+            background: #dcfce7;
+            border-left-color: #2b9348;
+            color: #14532d;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 2rem auto;
+            padding: 1.5rem;
+            border-radius: 2rem;
+            width: 85%;
+            max-width: 1000px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.3);
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #2c7da0;
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .modal-header h2 {
+            margin: 0;
+            color: #1f3a4b;
+        }
+        .close-modal {
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            margin: 0;
+            color: #666;
+        }
+        .close-modal:hover {
+            color: #2c7da0;
+        }
+        .report-detail {
+            line-height: 1.5;
+            white-space: pre-wrap;
+            font-size: 0.95rem;
+        }
+        .print-btn {
+            background: #2b6e4e;
+            margin-top: 1rem;
+        }
+        @media (max-width: 780px) {
+            body { padding: 1rem; }
+            .flashcard { padding: 0.7rem 1rem; }
+            .modal-content { width: 95%; margin: 1rem auto; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="client-badge">👩‍💼 CLIENT: LUCY | ARRIVAL: 11:00 AM | 2-DAY STAY | DEPARTURE: 4:00 PM</div>
+    <h1>🏢 Corporate Reception Sorter (9 Cards)</h1>
+    <div class="subhead">📅 Drag cards into a logical chronological order. "Sightseeing & Shopping" has two acceptable positions (after Day1 negotiation OR after Day2 breakfast). Click "Check Order" for hints, then "Generate Detailed Report" for a full presentation-ready report.</div>
+
+    <div class="split-layout">
+        <div class="flashcard-area">
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap;">
+                <h3>📇 ITINERARY CARDS (drag to reorder)</h3>
+                <button id="shuffleBtn" class="btn-outline">🔀 Shuffle</button>
+            </div>
+            <ul id="sortableList" class="flashcard-list"></ul>
+            <div style="margin-top: 1rem;">
+                <button id="checkOrderBtn">✅ Check Order</button>
+                <button id="generateReportBtn" style="background: #2b6e4e;">📄 Generate Detailed Report</button>
+            </div>
+            <p style="font-size: 0.75rem; color: #4a627a; margin-top: 1rem;">💡 Tip: Numbers update automatically. "Sightseeing & Shopping" can be placed either after Day1 negotiation OR after Day2 breakfast – both are acceptable.</p>
+        </div>
+        <div class="feedback-area">
+            <h3>📋 Evaluation & Report Preview</h3>
+            <div id="feedbackContainer" class="feedback-box">
+                <span style="font-weight: 600;">✨ Order Check</span>
+                <div id="checkResultMessage">Click "Check Order" to evaluate the sequence.</div>
+            </div>
+            <div>
+                <h4>📝 Quick Note</h4>
+                <div class="report-preview" style="background:#f1f5f9; border-radius:1rem; padding:0.8rem; font-size:0.85rem;">
+                    After validating your order, click the green button to open a <strong>full detailed report</strong> with timings, preparation tips, and speaking points.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for detailed report -->
+<div id="reportModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>📋 FINAL RECEPTION REPORT – LUCY'S CORPORATE VISIT</h2>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div id="detailedReportContent" class="report-detail">
+            <!-- Dynamic content -->
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 1.5rem; justify-content: flex-end;">
+            <button id="printReportBtn" class="print-btn">🖨️ Print / Save as PDF</button>
+            <button id="copyDetailBtn" class="btn-outline">📋 Copy Report</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- 9 CARDS (including Sightseeing & Shopping) - ALL ENGLISH ----------
+    const CARDS_DATA = [
+        { id: "card1", text: "Greet Lucy & assist with hotel check-in (11:00 AM)", day: 1, fixed: true },
+        { id: "card2", text: "Welcome business lunch (Day 1)", day: 1, fixed: true },
+        { id: "card3", text: "Company & factory tour (showcasing facilities)", day: 1, fixed: true },
+        { id: "card4", text: "First business negotiation session (Day 1 afternoon)", day: 1, fixed: true },
+        { id: "card5", text: "Sightseeing & shopping (city tour / local market)", day: 1, flexible: true },
+        { id: "card6", text: "Formal dinner with company representatives (Day 1 evening)", day: 1, fixed: true },
+        { id: "card7", text: "Breakfast & strategic meeting continuation (Day 2 morning)", day: 2, fixed: true },
+        { id: "card8", text: "Farewell lunch together (Day 2)", day: 2, fixed: true },
+        { id: "card9", text: "See Lucy off & arrange transport for departure (by 4:00 PM)", day: 2, fixed: true }
+    ];
+
+    // Two valid reference orders
+    const VALID_ORDER_A = ["card1","card2","card3","card4","card5","card6","card7","card8","card9"]; // shopping after negotiation Day1
+    const VALID_ORDER_B = ["card1","card2","card3","card4","card6","card7","card5","card8","card9"]; // shopping after breakfast Day2
+
+    function getCardById(id) {
+        return CARDS_DATA.find(c => c.id === id);
+    }
+
+    let currentOrderIds = [];
+    let sortableInstance = null;
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function renderList() {
+        const container = document.getElementById('sortableList');
+        if (!container) return;
+        container.innerHTML = '';
+        currentOrderIds.forEach((id, idx) => {
+            const card = getCardById(id);
+            if (!card) return;
+            const li = document.createElement('li');
+            li.className = 'flashcard';
+            li.setAttribute('data-id', id);
+            li.innerHTML = `
+                <div class="card-index">${idx + 1}</div>
+                <div class="card-text">${escapeHtml(card.text)}</div>
+                <div class="drag-icon">⋮⋮</div>
+            `;
+            container.appendChild(li);
+        });
+        if (sortableInstance) sortableInstance.destroy();
+        sortableInstance = new Sortable(container, {
+            animation: 200,
+            ghostClass: 'sortable-ghost',
+            onEnd: function() {
+                updateOrderFromDOM();
+                renderList();
+            }
+        });
+    }
+
+    function updateOrderFromDOM() {
+        const items = document.querySelectorAll('#sortableList .flashcard');
+        const newOrder = [];
+        items.forEach(item => {
+            const dataId = item.getAttribute('data-id');
+            if (dataId) newOrder.push(dataId);
+        });
+        if (newOrder.length === CARDS_DATA.length) {
+            currentOrderIds = newOrder;
+        }
+    }
+
+    function shuffleOrderAndReset() {
+        let allIds = CARDS_DATA.map(c => c.id);
+        currentOrderIds = shuffleArray([...allIds]);
+        renderList();
+        const resultDiv = document.getElementById('checkResultMessage');
+        const feedbackBox = document.getElementById('feedbackContainer');
+        if (resultDiv) resultDiv.innerHTML = '🔀 Cards shuffled. Drag to create a logical itinerary (Sightseeing has two valid positions).';
+        if (feedbackBox) feedbackBox.classList.remove('success-message');
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Validation logic: shopping allowed between card4-card6 OR between card7-card8
+    function isValidOrder(orderIds) {
+        const idx = (id) => orderIds.indexOf(id);
+        const idx1 = idx("card1"), idx2 = idx("card2"), idx3 = idx("card3"), idx4 = idx("card4");
+        const idx5 = idx("card5"), idx6 = idx("card6"), idx7 = idx("card7"), idx8 = idx("card8"), idx9 = idx("card9");
+        if ([idx1,idx2,idx3,idx4,idx5,idx6,idx7,idx8,idx9].some(i => i === -1)) return false;
+        // fixed order for non-flexible cards: 1<2<3<4<6<7<8<9
+        if (!(idx1 < idx2 && idx2 < idx3 && idx3 < idx4 && idx4 < idx6 && idx6 < idx7 && idx7 < idx8 && idx8 < idx9)) return false;
+        // shopping card5 must be either between idx4 and idx6 OR between idx7 and idx8
+        const option1 = (idx4 < idx5 && idx5 < idx6);
+        const option2 = (idx7 < idx5 && idx5 < idx8);
+        return option1 || option2;
+    }
+
+    function getDetailedFeedback(orderIds) {
+        if (isValidOrder(orderIds)) {
+            return { valid: true, message: "" };
+        }
+        const fixedChain = ["card1","card2","card3","card4","card6","card7","card8","card9"];
+        for (let i = 0; i < fixedChain.length - 1; i++) {
+            const curr = fixedChain[i];
+            const next = fixedChain[i+1];
+            if (orderIds.indexOf(curr) > orderIds.indexOf(next)) {
+                const cardCurr = getCardById(curr).text;
+                const cardNext = getCardById(next).text;
+                return { valid: false, message: `❌ Sequence error: "${cardCurr}" must come before "${cardNext}". Adjust order.` };
+            }
+        }
+        const idx5 = orderIds.indexOf("card5");
+        const idx4 = orderIds.indexOf("card4");
+        const idx6 = orderIds.indexOf("card6");
+        const idx7 = orderIds.indexOf("card7");
+        const idx8 = orderIds.indexOf("card8");
+        if (idx5 < idx4) {
+            return { valid: false, message: `⚠️ "Sightseeing & shopping" should not be placed before the negotiation session. Move it after negotiation (Day1) or after Day2 breakfast.` };
+        } else if (idx5 > idx6 && idx5 < idx7) {
+            return { valid: false, message: `⏳ "Sightseeing & shopping" is currently between Day1 dinner and Day2 breakfast (overnight gap not allowed). Acceptable positions: ① after negotiation (before dinner) ② after Day2 breakfast (before farewell lunch).` };
+        } else if (idx5 > idx8) {
+            return { valid: false, message: `❌ "Sightseeing & shopping" cannot be after the farewell lunch. Move it to one of the two acceptable slots.` };
+        } else {
+            return { valid: false, message: `📌 Ensure all core activities follow logical flow. Acceptable sequences: Option A: ... Negotiation → Sightseeing → Dinner → ... ; Option B: ... Negotiation → Dinner → Breakfast meeting → Sightseeing → Farewell lunch.` };
+        }
+    }
+
+    function displayEvaluation() {
+        updateOrderFromDOM();
+        const feedback = getDetailedFeedback(currentOrderIds);
+        const resultDiv = document.getElementById('checkResultMessage');
+        const feedbackBox = document.getElementById('feedbackContainer');
+        if (feedback.valid) {
+            resultDiv.innerHTML = '🎉 VALID ORDER! The sequence is acceptable (Sightseeing in a proper position). You can now generate the detailed report.';
+            feedbackBox.classList.add('success-message');
+        } else {
+            feedbackBox.classList.remove('success-message');
+            resultDiv.innerHTML = `⚠️ ${escapeHtml(feedback.message)}<br><br><strong>💡 Valid sequences:</strong><br>• Option 1: ... Negotiation → Sightseeing → Dinner → ...<br>• Option 2: ... Negotiation → Dinner → Breakfast meeting → Sightseeing → Farewell lunch → ...`;
+        }
+    }
+
+    // ---------- DETAILED REPORT (FULL ENGLISH) ----------
+    function generateDetailedReport() {
+        updateOrderFromDOM();
+        if (!isValidOrder(currentOrderIds)) {
+            alert("Please correct the order first (click 'Check Order' and follow hints). A valid order is required to generate the detailed report.");
+            return;
+        }
+        const order = currentOrderIds;
+        const getPos = (id) => order.indexOf(id);
+        const shoppingIdx = getPos("card5");
+        const negotiationIdx = getPos("card4");
+        const dinnerIdx = getPos("card6");
+        const breakfastIdx = getPos("card7");
+        const shoppingInDay1 = (shoppingIdx > negotiationIdx && shoppingIdx < dinnerIdx);
+        const shoppingInDay2 = (shoppingIdx > breakfastIdx && shoppingIdx < getPos("card8"));
+        
+        const baseSchedule = {
+            "card1": { time: "11:00 AM – 11:30 AM", title: "Arrival & Hotel Check‑in", details: "Welcome Lucy at lobby, assist with luggage, ensure smooth check-in. Provide orientation packet and agenda." },
+            "card2": { time: "12:00 PM – 1:00 PM", title: "Welcome Business Lunch", details: "Casual networking lunch. Discuss agenda for the visit, build rapport." },
+            "card3": { time: "1:30 PM – 3:00 PM", title: "Company & Factory Tour", details: "Guided tour of facilities, production lines, safety demo. Introduce key team members." },
+            "card4": { time: "3:15 PM – 5:00 PM", title: "First Business Negotiation", details: "Core discussion of terms, product specs, or partnership framework. Prepare presentation and data sheets." },
+            "card5_day1": { time: "5:15 PM – 6:30 PM", title: "Sightseeing & Shopping", details: "Visit local landmarks, cultural spots, or shopping district. Relaxed atmosphere, team building." },
+            "card6": { time: "7:00 PM – 8:30 PM", title: "Formal Dinner", details: "Executive dinner at upscale restaurant. Continue relationship building, informal follow-up on negotiation points." },
+            "card7": { time: "8:00 AM – 10:00 AM", title: "Breakfast & Strategic Meeting", details: "Breakfast at hotel followed by continued negotiation/finalizing agreement." },
+            "card5_day2": { time: "10:15 AM – 11:45 AM", title: "Sightseeing & Shopping", details: "Morning cultural excursion or souvenir shopping. Provide guide and transport." },
+            "card8": { time: "12:00 PM – 1:30 PM", title: "Farewell Lunch", details: "Celebratory lunch, summary of achievements, gift exchange." },
+            "card9": { time: "2:00 PM – 4:00 PM", title: "Departure & See‑off", details: "Arrange private car to airport/train station. Confirm flight details. Final thank you." }
+        };
+        
+        let day1Items = [];
+        let day2Items = [];
+        for (let id of order) {
+            if (id === "card5") {
+                if (shoppingInDay1) day1Items.push({ id, type: "shopping_day1" });
+                else day2Items.push({ id, type: "shopping_day2" });
+            } else {
+                const card = getCardById(id);
+                if (card.day === 1) day1Items.push({ id, type: id });
+                else day2Items.push({ id, type: id });
+            }
+        }
+        
+        let report = "";
+        report += "═══════════════════════════════════════════════════════════════════════════\n";
+        report += "                     DETAILED RECEPTION REPORT – LUCY'S VISIT                \n";
+        report += "═══════════════════════════════════════════════════════════════════════════\n\n";
+        report += `👤 CLIENT: Lucy (Business Representative)\n`;
+        report += `📅 ARRIVAL: Day 1 at 11:00 AM  |  DEPARTURE: Day 2 at 4:00 PM\n`;
+        report += `🏨 DURATION: 2 days (one overnight stay)\n\n`;
+        report += `🎯 OBJECTIVE: Provide a professional yet warm corporate reception, balancing business negotiations, facility showcase, cultural exposure, and hospitality.\n\n`;
+        
+        report += "───────────────────────────────────────────────────────────────────────────\n";
+        report += "📅 DAY 1 – WELCOME & BUSINESS FOCUS\n";
+        report += "───────────────────────────────────────────────────────────────────────────\n";
+        for (let item of day1Items) {
+            let key = item.type;
+            let schedule = (key === "shopping_day1") ? baseSchedule["card5_day1"] : baseSchedule[key];
+            if (schedule) {
+                report += `⏰ ${schedule.time}\n`;
+                report += `   📌 ${schedule.title}\n`;
+                report += `   📝 ${schedule.details}\n\n`;
+            }
+        }
+        
+        report += "───────────────────────────────────────────────────────────────────────────\n";
+        report += "📅 DAY 2 – STRATEGIC CLOSURE & DEPARTURE\n";
+        report += "───────────────────────────────────────────────────────────────────────────\n";
+        for (let item of day2Items) {
+            let key = item.type;
+            let schedule = (key === "shopping_day2") ? baseSchedule["card5_day2"] : baseSchedule[key];
+            if (schedule) {
+                report += `⏰ ${schedule.time}\n`;
+                report += `   📌 ${schedule.title}\n`;
+                report += `   📝 ${schedule.details}\n\n`;
+            }
+        }
+        
+        report += "───────────────────────────────────────────────────────────────────────────\n";
+        report += "📌 KEY PREPARATIONS & REMINDERS (for presenters)\n";
+        report += "───────────────────────────────────────────────────────────────────────────\n";
+        report += "• Confirm hotel reservation and transport one day prior.\n";
+        report += "• Prepare factory tour safety gear (helmets, vests) and scripts.\n";
+        report += "• Have negotiation room ready with projector, printed materials, water.\n";
+        if (shoppingInDay1) {
+            report += "• Sightseeing on Day 1 evening: book a local guide, reserve shopping shuttle, and arrange early dinner start if needed.\n";
+        } else {
+            report += "• Sightseeing on Day 2 morning: ensure check-out is smooth, luggage storage arranged. Provide shopping map and cultural notes.\n";
+        }
+        report += "• Formal dinner: reserve private room, inform restaurant of dietary preferences.\n";
+        report += "• Farewell gift: prepare a small corporate gift (e.g., branded souvenir).\n";
+        report += "• Departure: confirm flight/train time, leave buffer for traffic. Driver should arrive by 2:00 PM.\n\n";
+        
+        report += "───────────────────────────────────────────────────────────────────────────\n";
+        report += "🎤 PRESENTATION SCRIPT (speaking points)\n";
+        report += "───────────────────────────────────────────────────────────────────────────\n";
+        report += "“Good morning/afternoon everyone. Today I will present the finalized reception schedule for Lucy’s two-day corporate visit.\n";
+        report += "Day 1 starts with a warm welcome at 11 AM, followed by hotel check-in. After a business lunch, we tour our factory to showcase operations.\n";
+        report += "The afternoon features the first negotiation session. ";
+        if (shoppingInDay1) report += "Later we enjoy sightseeing and shopping, then a formal dinner to strengthen relationships.\n";
+        else report += "In the evening we proceed to a formal dinner, leaving the sightseeing for Day 2 morning.\n";
+        report += "Day 2 begins with breakfast and a strategic meeting, then ";
+        if (shoppingInDay2) report += "sightseeing and shopping, ";
+        else report += "if shopping already done, we continue with ";
+        report += "followed by a farewell lunch. Finally, we arrange departure by 4 PM.\n";
+        report += "This plan respects Lucy’s time, blends business with local experience, and ensures a productive visit.”\n\n";
+        
+        report += "✅ This report is ready for executive presentation. Adjust timings as needed based on real-time constraints.\n";
+        report += "═══════════════════════════════════════════════════════════════════════════\n";
+        
+        const modalContent = document.getElementById('detailedReportContent');
+        modalContent.innerHTML = `<pre style="font-family: 'Courier New', monospace; white-space: pre-wrap; font-size: 0.9rem; background:#fef9ef; padding:1rem; border-radius:1rem;">${escapeHtml(report)}</pre>`;
+        document.getElementById('reportModal').style.display = "block";
+    }
+    
+    function closeModal() {
+        document.getElementById('reportModal').style.display = "none";
+    }
+    
+    function copyDetailedReport() {
+        const reportDiv = document.getElementById('detailedReportContent');
+        const text = reportDiv.innerText;
+        navigator.clipboard.writeText(text).then(() => alert("Detailed report copied to clipboard!"));
+    }
+    
+    function printReport() {
+        const content = document.getElementById('detailedReportContent').innerHTML;
+        const printWindow = window.open('', '_blank', 'width=900,height=700');
+        printWindow.document.write(`
+            <html><head><title>Lucy_Reception_Report</title>
+            <style>body { font-family: 'Courier New', monospace; padding: 2rem; white-space: pre-wrap; } pre { font-size: 14px; }</style>
+            </head><body>${content}</body></html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
+    }
+    
+    // ---------- INITIALIZATION: GAME STARTS WITH SHUFFLED ORDER (FULL RANDOM) ----------
+    function init() {
+        // Start completely shuffled
+        let allIds = CARDS_DATA.map(c => c.id);
+        currentOrderIds = shuffleArray([...allIds]);
+        renderList();
+        // Set initial feedback message (shuffled state)
+        const resultDiv = document.getElementById('checkResultMessage');
+        const feedbackBox = document.getElementById('feedbackContainer');
+        if (resultDiv) resultDiv.innerHTML = '🎲 Cards are randomly shuffled. Drag to arrange a logical itinerary, then click "Check Order".';
+        if (feedbackBox) feedbackBox.classList.remove('success-message');
+        
+        // Bind events
+        document.getElementById('shuffleBtn').addEventListener('click', () => shuffleOrderAndReset());
+        document.getElementById('checkOrderBtn').addEventListener('click', displayEvaluation);
+        document.getElementById('generateReportBtn').addEventListener('click', generateDetailedReport);
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        document.getElementById('copyDetailBtn').addEventListener('click', copyDetailedReport);
+        document.getElementById('printReportBtn').addEventListener('click', printReport);
+        window.addEventListener('click', (e) => { if (e.target === document.getElementById('reportModal')) closeModal(); });
+    }
+    
+    init();
+</script>
+</body>
+</html>
